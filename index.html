@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Traiña">
+<meta name="theme-color" content="#FAF9F6">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Traiña Trail 2026</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#FAF9F6;
+  --white:#FFFFFF;
+  --s1:#F3F2EE;
+  --s2:#ECEAE5;
+  --border:rgba(0,0,0,.08);
+  --border2:rgba(0,0,0,.05);
+  --accent:#FF4800;
+  --adim:rgba(255,72,0,.07);
+  --abrd:rgba(255,72,0,.25);
+  --green:#009966;
+  --gdim:rgba(0,153,102,.08);
+  --gbrd:rgba(0,153,102,.3);
+  --purple:#7C3AED;
+  --pink:#DB2777;
+  --yellow:#D97706;
+  --blue:#2563EB;
+  --red:#DC2626;
+  --ink:#0D0D0D;
+  --ink2:#333;
+  --muted:#999;
+  --muted2:#BBB;
+  --bebas:'Bebas Neue',impact,sans-serif;
+  --sans:'Plus Jakarta Sans',-apple-system,sans-serif;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --top-h:52px;--tab-h:64px;
+}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:fixed;top:0;left:0;right:0;
+  height:calc(var(--top-h) + var(--safe-t));
+  padding-top:var(--safe-t);
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-end;justify-content:space-between;
+  padding-left:20px;padding-right:20px;padding-bottom:10px;
+  z-index:100;
+}
+.tb-brand{font-family:var(--bebas);font-size:22px;letter-spacing:.08em;color:var(--ink)}
+.race-chip{
+  display:flex;align-items:center;gap:6px;
+  background:var(--accent);color:#fff;
+  border-radius:4px;padding:4px 10px;
+  font-family:var(--bebas);font-size:14px;letter-spacing:.12em;
+}
+.pulse{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.8);animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── MAIN ── */
+.main{padding-top:calc(var(--top-h) + var(--safe-t));padding-bottom:calc(var(--tab-h) + var(--safe-b) + 8px);min-height:100vh}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ── TABBAR ── */
+.tabbar{
+  position:fixed;bottom:0;left:0;right:0;
+  height:calc(var(--tab-h) + var(--safe-b));
+  padding-bottom:var(--safe-b);
+  background:var(--white);
+  border-top:1px solid var(--border);
+  display:flex;z-index:100;
+}
+.tab-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  background:transparent;border:none;color:var(--muted2);
+  font-family:var(--bebas);font-size:12px;letter-spacing:.12em;
+  cursor:pointer;padding-top:8px;transition:color .15s;user-select:none;
+}
+.tab-btn.active{color:var(--accent)}
+.tab-btn svg{width:20px;height:20px;stroke-width:1.8;fill:none;stroke:currentColor}
+
+/* ══════════════════
+   HOY TAB
+══════════════════ */
+
+/* Hero countdown */
+.cd-hero{
+  background:var(--ink);
+  padding:28px 20px 24px;
+  position:relative;
+  overflow:hidden;
+}
+.cd-hero::after{
+  content:'';position:absolute;right:-20px;top:-20px;
+  width:160px;height:160px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,72,0,.2),transparent 70%);
+  pointer-events:none;
+}
+.cd-num{
+  font-family:var(--bebas);
+  font-size:108px;
+  line-height:.85;
+  letter-spacing:-.02em;
+  color:#fff;
+  font-variant-numeric:tabular-nums;
+}
+.cd-unit{
+  font-family:var(--bebas);
+  font-size:18px;letter-spacing:.3em;
+  color:var(--accent);
+  margin-top:6px;
+}
+.cd-race{
+  font-size:12px;color:rgba(255,255,255,.45);
+  margin-top:4px;font-weight:500;letter-spacing:.02em;
+}
+
+/* Progress line */
+.prog-wrap{padding:16px 20px;border-bottom:1px solid var(--border)}
+.prog-meta{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.prog-label{font-family:var(--bebas);font-size:13px;letter-spacing:.12em;color:var(--muted)}
+.prog-pct{font-family:var(--bebas);font-size:16px;letter-spacing:.06em;color:var(--accent)}
+.prog-track{height:3px;background:var(--s2)}
+.prog-fill{height:100%;background:var(--accent);transition:width .9s cubic-bezier(.4,0,.2,1)}
+
+/* Stats strip */
+.stats-strip{display:flex;border-bottom:1px solid var(--border)}
+.ss-stat{flex:1;padding:16px 0;text-align:center;background:var(--white)}
+.ss-stat+.ss-stat{border-left:1px solid var(--border)}
+.ss-val{font-family:var(--bebas);font-size:32px;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.ss-lbl{font-family:var(--bebas);font-size:10px;letter-spacing:.14em;color:var(--muted);margin-top:2px}
+
+/* Phase bar */
+.phase-bar{display:flex;align-items:center;justify-content:space-between;padding:11px 20px;background:var(--s1);border-bottom:1px solid var(--border)}
+.pb-phase{font-family:var(--bebas);font-size:12px;letter-spacing:.14em;color:var(--muted)}
+.pb-week{font-family:var(--bebas);font-size:13px;letter-spacing:.1em;color:var(--accent)}
+
+/* Week dots */
+.wk-strip{padding:14px 20px;border-bottom:1px solid var(--border);background:var(--white)}
+.wks-meta{display:flex;justify-content:space-between;margin-bottom:8px}
+.wks-title{font-size:12px;font-weight:700;color:var(--ink2)}
+.wks-count{font-family:var(--bebas);font-size:13px;letter-spacing:.1em;color:var(--muted)}
+.wks-dots{display:flex;gap:4px}
+.wkd{flex:1;height:4px;background:var(--s2);transition:background .3s}
+.wkd.done{background:var(--green)}
+.wkd.today{background:var(--accent)}
+
+/* Section header */
+.sec-hdr{padding:18px 20px 10px;display:flex;align-items:baseline;justify-content:space-between}
+.sec-title{font-family:var(--bebas);font-size:14px;letter-spacing:.18em;color:var(--muted)}
+.sec-sub{font-size:11px;color:var(--muted2);font-weight:500}
+
+/* Session rows */
+.sess-rows{background:var(--white);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.sess-row{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border2)}
+.sess-row:last-child{border-bottom:none}
+.sess-row.is-done .sr-stripe{opacity:.5}
+.sr-stripe{width:4px;align-self:stretch;flex-shrink:0;min-height:44px}
+.sr-info{flex:1;min-width:0}
+.sr-name{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.2px}
+.sr-desc{font-size:12px;color:var(--muted);margin-top:2px;font-weight:500}
+.sr-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.chip{font-size:11px;font-weight:700;padding:2px 7px;border-radius:3px;letter-spacing:.02em}
+.ck{background:var(--adim);color:var(--accent)}
+.cr{background:var(--gdim);color:var(--green)}
+.cd2{background:rgba(37,99,235,.07);color:var(--blue)}
+.ce1{background:rgba(0,153,102,.08);color:var(--green)}
+.ce2{background:rgba(217,119,6,.08);color:var(--yellow)}
+.ce3{background:rgba(255,72,0,.08);color:var(--accent)}
+.ce4{background:rgba(220,38,38,.08);color:var(--red)}
+.sr-btn{
+  padding:8px 14px;border-radius:4px;border:none;
+  font-family:var(--bebas);font-size:13px;letter-spacing:.1em;
+  cursor:pointer;white-space:nowrap;flex-shrink:0;
+  transition:all .12s;
+}
+.sr-btn:active{transform:scale(0.93)}
+.sb-todo{background:var(--accent);color:#fff}
+.sb-done{background:var(--gdim);color:var(--green);border:1px solid var(--gbrd)}
+
+/* Rest card */
+.rest-box{margin:0;background:var(--white);padding:30px 20px;text-align:center;border-bottom:1px solid var(--border)}
+.rb-emoji{font-size:36px;margin-bottom:10px}
+.rb-title{font-family:var(--bebas);font-size:22px;letter-spacing:.06em;margin-bottom:6px}
+.rb-desc{font-size:13px;color:var(--muted);line-height:1.65;font-weight:500}
+
+/* Recent activity */
+.act-row{display:flex;align-items:flex-start;gap:12px;padding:13px 20px;background:var(--white);border-bottom:1px solid var(--border2)}
+.act-row:last-child{border-bottom:none}
+.ar-line{width:3px;align-self:stretch;flex-shrink:0;min-height:36px}
+.ar-info{flex:1;min-width:0}
+.ar-name{font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.2px}
+.ar-meta{font-family:var(--bebas);font-size:11px;letter-spacing:.12em;color:var(--muted);margin-top:3px}
+.ar-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.ar-notes{font-size:12px;color:var(--muted);margin-top:4px;font-style:italic;line-height:1.5;font-weight:500}
+.empty{text-align:center;padding:30px 20px;color:var(--muted2);font-size:13px;line-height:1.7;font-weight:500}
+
+/* ══════════════════
+   PLAN TAB
+══════════════════ */
+.plan-sel-wrap{background:var(--white);padding:16px 20px;border-bottom:1px solid var(--border)}
+.plan-sel{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.plan-sel::-webkit-scrollbar{display:none}
+.wsel{
+  flex-shrink:0;min-width:44px;height:44px;padding:0 6px;
+  border-radius:4px;border:1.5px solid var(--border);
+  background:transparent;color:var(--muted);
+  font-family:var(--bebas);font-size:13px;letter-spacing:.06em;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  transition:all .15s;
+}
+.wsel.ws-sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.wsel.ws-done{border-color:var(--green);color:var(--green)}
+.wsel.ws-cur:not(.ws-sel){border-color:var(--accent);color:var(--accent)}
+.wsel-tick{font-size:9px}
+
+/* Plan week content */
+.pwc-head{padding:16px 20px;background:var(--s1);border-bottom:1px solid var(--border)}
+.pwc-row1{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.pwc-title{font-family:var(--bebas);font-size:22px;letter-spacing:.04em;line-height:1}
+.pwc-phase{font-family:var(--bebas);font-size:11px;letter-spacing:.18em;color:var(--accent);margin-top:3px}
+.pwc-badge{font-family:var(--bebas);font-size:13px;letter-spacing:.08em;padding:4px 10px;border-radius:3px;background:var(--gdim);color:var(--green);border:1px solid var(--gbrd);flex-shrink:0}
+.pwc-stats{display:flex;gap:18px;font-size:12px;color:var(--muted);font-weight:600}
+.pwc-stats strong{color:var(--ink);font-weight:800}
+.pwc-progwrap{margin-top:12px}
+.pwc-proglbl{font-family:var(--bebas);font-size:10px;letter-spacing:.14em;color:var(--muted);margin-bottom:5px}
+.pwc-progtrack{height:3px;background:var(--s2)}
+.pwc-progfill{height:100%;background:var(--accent);transition:width .5s ease}
+
+.plan-rows{background:var(--white);border-bottom:1px solid var(--border)}
+.plan-row{display:flex;align-items:center;gap:10px;padding:13px 20px;border-bottom:1px solid var(--border2)}
+.plan-row:last-child{border-bottom:none}
+.pr-day{font-family:var(--bebas);font-size:12px;letter-spacing:.1em;width:28px;color:var(--muted);flex-shrink:0}
+.pr-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pr-info{flex:1;min-width:0}
+.pr-name{font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.2px}
+.pr-sub{font-size:11px;color:var(--muted);margin-top:2px;font-weight:500}
+.pr-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.pr-btn{
+  padding:5px 12px;border-radius:4px;border:none;
+  font-family:var(--bebas);font-size:12px;letter-spacing:.1em;
+  cursor:pointer;flex-shrink:0;transition:all .12s;
+}
+.pr-btn:active{transform:scale(0.9)}
+
+.plan-tip{padding:14px 20px;background:var(--s1);border-bottom:1px solid var(--border);font-size:12px;color:var(--muted);line-height:1.65;font-weight:500;border-left:3px solid var(--accent)}
+
+/* ══════════════════
+   STATS TAB
+══════════════════ */
+.stats-hero{padding:0;border-bottom:1px solid var(--border)}
+.stat-big-wrap{background:var(--ink);padding:28px 20px 22px}
+.stat-big-val{font-family:var(--bebas);font-size:64px;letter-spacing:-.02em;line-height:.9;color:#fff;font-variant-numeric:tabular-nums}
+.stat-big-lbl{font-family:var(--bebas);font-size:12px;letter-spacing:.2em;color:rgba(255,255,255,.35);margin-top:6px}
+.stats-pair{display:flex;background:var(--white);border-bottom:1px solid var(--border)}
+.sp-item{flex:1;padding:18px 20px}
+.sp-item+.sp-item{border-left:1px solid var(--border)}
+.sp-val{font-family:var(--bebas);font-size:36px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sp-lbl{font-family:var(--bebas);font-size:10px;letter-spacing:.16em;color:var(--muted);margin-top:3px}
+
+.chart-wrap{padding:20px 20px 0;border-bottom:1px solid var(--border)}
+.cw-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cw-title{font-family:var(--bebas);font-size:12px;letter-spacing:.18em;color:var(--muted)}
+.cw-legend{display:flex;gap:12px;font-size:11px;color:var(--muted);font-weight:600;align-items:center}
+.cl-sq{width:10px;height:3px;border-radius:1px;display:inline-block;margin-right:3px;vertical-align:middle}
+.chart-svg{width:100%;display:block;overflow:visible;margin-bottom:20px}
+
+.hist-rows{background:var(--white);border-top:1px solid var(--border)}
+
+/* ══════════════════
+   LOG SHEET
+══════════════════ */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:200;opacity:0;transition:opacity .25s;display:none}
+.overlay.open{display:block}
+.overlay.vis{opacity:1}
+.sheet{
+  position:absolute;bottom:0;left:0;right:0;
+  background:var(--white);
+  border-radius:16px 16px 0 0;
+  border-top:3px solid var(--accent);
+  padding-bottom:calc(20px + var(--safe-b));
+  transform:translateY(100%);
+  transition:transform .35s cubic-bezier(.32,.72,0,1);
+  max-height:94vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.sheet.up{transform:translateY(0)}
+.shdrag{width:36px;height:3px;background:var(--s2);border-radius:2px;margin:12px auto 0}
+.shtop{display:flex;align-items:flex-start;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border)}
+.sht-name{font-family:var(--bebas);font-size:22px;letter-spacing:.04em;color:var(--ink)}
+.sht-sub{font-family:var(--bebas);font-size:11px;letter-spacing:.14em;color:var(--muted);margin-top:3px}
+.sht-close{width:28px;height:28px;border-radius:4px;background:var(--s1);border:none;color:var(--muted);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:12px;font-family:var(--sans)}
+.shbody{padding:20px;display:flex;flex-direction:column;gap:18px}
+
+/* Gym box */
+.gym-box{background:var(--s1);border-left:3px solid var(--purple);padding:10px 14px;font-size:12px;color:#555;line-height:1.65;font-weight:500;display:none}
+
+/* Done toggle */
+.done-row{display:flex;align-items:center;justify-content:space-between;background:var(--s1);padding:14px 16px;cursor:pointer;transition:background .2s;border-radius:4px}
+.done-row.active{background:var(--gdim);border:1px solid var(--gbrd)}
+.done-lbl{font-size:15px;font-weight:700;color:var(--ink)}
+.tog{width:50px;height:28px;border-radius:14px;background:var(--s2);border:1.5px solid var(--border);position:relative;transition:all .25s;flex-shrink:0}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted2);transition:all .25s}
+.done-row.active .tog{background:var(--green);border-color:var(--green)}
+.done-row.active .tog::after{left:25px;background:#fff}
+
+/* Fields */
+.fgrp{display:flex;flex-direction:column;gap:6px}
+.flbl{font-family:var(--bebas);font-size:11px;letter-spacing:.18em;color:var(--muted)}
+.frow{display:flex;gap:8px}
+.finput{flex:1;background:var(--s1);border:1px solid var(--border);border-radius:6px;padding:12px 14px;color:var(--ink);font-family:var(--sans);font-size:15px;-webkit-appearance:none;transition:border-color .15s;font-weight:500}
+.finput:focus{outline:none;border-color:var(--accent)}
+.finput::placeholder{color:var(--muted2)}
+.ftextarea{width:100%;background:var(--s1);border:1px solid var(--border);border-radius:6px;padding:12px 14px;color:var(--ink);font-family:var(--sans);font-size:14px;-webkit-appearance:none;resize:none;min-height:80px;line-height:1.5;transition:border-color .15s;font-weight:500}
+.ftextarea:focus{outline:none;border-color:var(--accent)}
+.ftextarea::placeholder{color:var(--muted2)}
+
+/* RPE */
+.rpe-row{display:flex;gap:4px}
+.rpe-btn{flex:1;padding:10px 0;border-radius:4px;border:1.5px solid var(--border);background:var(--s1);color:var(--muted);font-family:var(--bebas);font-size:14px;letter-spacing:.04em;cursor:pointer;transition:all .12s;text-align:center}
+.rpe-btn:active{transform:scale(0.88)}
+.r-g{background:rgba(0,153,102,.1);border-color:var(--green);color:var(--green)}
+.r-y{background:rgba(217,119,6,.1);border-color:var(--yellow);color:var(--yellow)}
+.r-o{background:rgba(255,72,0,.1);border-color:var(--accent);color:var(--accent)}
+.r-r{background:rgba(220,38,38,.1);border-color:var(--red);color:var(--red)}
+
+/* Save */
+.savebtn{width:100%;padding:16px;background:var(--accent);border:none;border-radius:6px;color:#fff;font-family:var(--bebas);font-size:18px;letter-spacing:.14em;cursor:pointer;transition:all .15s}
+.savebtn:active{transform:scale(0.98);opacity:.88}
+
+/* Toast */
+.toast{position:fixed;bottom:calc(var(--tab-h) + var(--safe-b) + 14px);left:50%;transform:translateX(-50%) translateY(12px);background:var(--ink);color:#fff;font-family:var(--bebas);font-size:13px;letter-spacing:.14em;padding:9px 22px;border-radius:3px;opacity:0;transition:all .3s;pointer-events:none;z-index:400;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <span class="tb-brand">Traiña Trail</span>
+  <div class="race-chip"><span class="pulse"></span>27 JUN 2026</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ── HOY ── -->
+  <div id="tab-hoy" class="tab-panel active">
+
+    <div class="cd-hero">
+      <div class="cd-num" id="hero-days">—</div>
+      <div class="cd-unit">DÍAS</div>
+      <div class="cd-race">Traiña Trail Larga · 18 km · 850 m D+</div>
+    </div>
+
+    <div class="prog-wrap">
+      <div class="prog-meta">
+        <span class="prog-label" id="prog-label">PROGRESO</span>
+        <span class="prog-pct" id="prog-pct">0%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="ss-stat">
+        <div class="ss-val" id="h-sess">0</div>
+        <div class="ss-lbl">SESIONES</div>
+      </div>
+      <div class="ss-stat">
+        <div class="ss-val" id="h-km" style="color:var(--accent)">0</div>
+        <div class="ss-lbl">KM REALES</div>
+      </div>
+      <div class="ss-stat">
+        <div class="ss-val" id="h-rpe" style="color:var(--green)">—</div>
+        <div class="ss-lbl">RPE MEDIO</div>
+      </div>
+    </div>
+
+    <div class="phase-bar">
+      <span class="pb-phase" id="pb-phase">FASE 1 · READAPTACIÓN</span>
+      <span class="pb-week" id="pb-week">SEMANA 1</span>
+    </div>
+
+    <div class="wk-strip">
+      <div class="wks-meta">
+        <span class="wks-title" id="wks-title">Esta semana</span>
+        <span class="wks-count" id="wks-count">0/0</span>
+      </div>
+      <div class="wks-dots" id="wks-dots"></div>
+    </div>
+
+    <div class="sec-hdr"><span class="sec-title">HOY TOCA</span><span class="sec-sub" id="today-date"></span></div>
+    <div id="today-sessions" class="sess-rows"></div>
+
+    <div class="sec-hdr"><span class="sec-title">ÚLTIMAS SESIONES</span></div>
+    <div id="recent-activity" class="hist-rows"></div>
+  </div>
+
+  <!-- ── PLAN ── -->
+  <div id="tab-plan" class="tab-panel">
+    <div class="plan-sel-wrap"><div class="plan-sel" id="plan-sel"></div></div>
+    <div id="plan-wk-content"></div>
+  </div>
+
+  <!-- ── STATS ── -->
+  <div id="tab-stats" class="tab-panel">
+    <div class="stats-hero">
+      <div class="stat-big-wrap">
+        <div class="stat-big-val" id="stat-km">0 KM</div>
+        <div class="stat-big-lbl">DISTANCIA REAL ACUMULADA</div>
+      </div>
+      <div class="stats-pair">
+        <div class="sp-item">
+          <div class="sp-val" id="stat-sess" style="color:var(--green)">0/0</div>
+          <div class="sp-lbl">SESIONES</div>
+        </div>
+        <div class="sp-item">
+          <div class="sp-val" id="stat-rpe" style="color:var(--accent)">—</div>
+          <div class="sp-lbl">RPE MEDIO</div>
+        </div>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <div class="cw-meta">
+        <span class="cw-title">KM POR SEMANA</span>
+        <span class="cw-legend">
+          <span class="cl-sq" style="background:var(--s2)"></span>Plan
+          <span class="cl-sq" style="background:var(--accent);margin-left:8px"></span>Real
+        </span>
+      </div>
+      <svg id="km-chart" class="chart-svg" viewBox="0 0 308 72"></svg>
+    </div>
+    <div class="sec-hdr"><span class="sec-title">HISTORIAL</span></div>
+    <div id="activity-log" class="hist-rows"></div>
+  </div>
+
+</div>
+
+<!-- TABBAR -->
+<nav class="tabbar">
+  <button class="tab-btn active" data-tab="hoy" onclick="switchTab('hoy')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+    HOY
+  </button>
+  <button class="tab-btn" data-tab="plan" onclick="switchTab('plan')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"/></svg>
+    PLAN
+  </button>
+  <button class="tab-btn" data-tab="stats" onclick="switchTab('stats')">
+    <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16l4-5 4 4 4-6"/></svg>
+    STATS
+  </button>
+</nav>
+
+<!-- LOG SHEET -->
+<div id="log-overlay" class="overlay" onclick="handleOvClick(event)">
+  <div id="log-sheet" class="sheet">
+    <div class="shdrag"></div>
+    <div class="shtop">
+      <div><div class="sht-name" id="log-title"></div><div class="sht-sub" id="log-sub"></div></div>
+      <button class="sht-close" onclick="closeLog()">✕</button>
+    </div>
+    <div class="shbody">
+      <div id="log-gym" class="gym-box"></div>
+      <div class="done-row" id="log-done" onclick="toggleDone()">
+        <span class="done-lbl">Sesión completada</span>
+        <div class="tog"></div>
+      </div>
+      <div class="fgrp">
+        <div class="flbl">DISTANCIA REAL · DURACIÓN</div>
+        <div class="frow">
+          <input class="finput" type="number" step="0.1" min="0" id="log-km" placeholder="km"/>
+          <input class="finput" type="text" id="log-dur" placeholder="1:05:00" style="flex:.85"/>
+        </div>
+      </div>
+      <div class="fgrp">
+        <div class="flbl">ESFUERZO PERCIBIDO — RPE</div>
+        <div class="rpe-row">
+          <button class="rpe-btn" data-v="1" onclick="pickRPE(1)">1</button>
+          <button class="rpe-btn" data-v="2" onclick="pickRPE(2)">2</button>
+          <button class="rpe-btn" data-v="3" onclick="pickRPE(3)">3</button>
+          <button class="rpe-btn" data-v="4" onclick="pickRPE(4)">4</button>
+          <button class="rpe-btn" data-v="5" onclick="pickRPE(5)">5</button>
+          <button class="rpe-btn" data-v="6" onclick="pickRPE(6)">6</button>
+          <button class="rpe-btn" data-v="7" onclick="pickRPE(7)">7</button>
+          <button class="rpe-btn" data-v="8" onclick="pickRPE(8)">8</button>
+          <button class="rpe-btn" data-v="9" onclick="pickRPE(9)">9</button>
+          <button class="rpe-btn" data-v="10" onclick="pickRPE(10)">10</button>
+        </div>
+      </div>
+      <div class="fgrp">
+        <div class="flbl">NOTAS Y SENSACIONES</div>
+        <textarea class="ftextarea" id="log-notes" placeholder="¿Cómo fue? ¿Algún problema? ¿Sensaciones?"></textarea>
+      </div>
+      <button class="savebtn" onclick="saveLog()">GUARDAR SESIÓN</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">SESIÓN GUARDADA</div>
+
+<script>
+const RACE_DATE=new Date('2026-06-27'),START_DATE=new Date('2026-04-14');
+const GYM={
+  patas_base:'Sentadilla 4×8 · Hip thrust 4×10 · Peso muerto rumano 3×10 · Step-up 3×12 · Plancha 3×40s',
+  patas_exp: 'Sentadilla búlgara 4×8 · Box jump 4×6 · Step-up con peso 4×10 · Bajadas excéntricas 3×8 · Core antirot 3×30s',
+  torso_base:'Press banca 4×8 · Remo con barra 4×8 · Press militar 3×10 · Dominadas/jalón 3×8 · Curl bíceps 3×12 · Tríceps polea 3×12',
+  torso_func:'Dominadas 4×6 · Remo TRX 4×10 · Press inclinado 3×10 · Face pull 3×15 · Farmer carry 3×30m · Core rotacional 3×12',
+  full_mant: 'Press banca 3×8 · Sentadilla 3×8 · Remo 3×8 · Hip thrust 3×10 · Plancha 2×40s · Volumen al 60%',
+  full_exp:  'Sentadilla búlgara 4×6 · Press militar 4×6 · Dominadas lastradas 4×5 · Box jump 4×5 · Core pesado 3×10',
+};
+const PLAN=[
+  {week:1,label:'Readaptación suave',phase:1,vert:300,km:31,sessions:[
+    {day:'Lun',name:'Gym patas — base',desc:'Sentadilla, hip thrust, core',type:'gym-patas',gym:'patas_base',km:0},
+    {day:'Mar',name:'Rodaje suave',desc:'Z1-Z2 · llano',type:'run',km:6},
+    {day:'Mié',name:'Gym torso — base',desc:'Press, remo, dominadas, curl',type:'gym-torso',gym:'torso_base',km:0},
+    {day:'Jue',name:'Rodaje + cuestas',desc:'150 m D+ · Z2',type:'run',km:8},
+    {day:'Sáb',name:'Tirada larga suave',desc:'150 m D+ · Z2',type:'long',km:12},
+    {day:'Dom',name:'Recuperación activa',desc:'Z1 muy suave',type:'recovery',km:5},
+  ],tip:'Primera semana de vuelta. Sin presión de ritmos. El gym de vacaciones te ha mantenido bien.'},
+  {week:2,label:'Base aeróbica',phase:1,vert:500,km:40,sessions:[
+    {day:'Lun',name:'Gym patas — base',desc:'Sentadilla búlgara, peso muerto, core',type:'gym-patas',gym:'patas_base',km:0},
+    {day:'Mar',name:'Rodaje Z2',desc:'Llano · conversación fluida',type:'run',km:8},
+    {day:'Mié',name:'Gym torso — funcional',desc:'Dominadas, remo, press, farmer carry',type:'gym-torso',gym:'torso_func',km:0},
+    {day:'Jue',name:'Cuestas técnicas',desc:'300 m D+ · 3×10 min subida',type:'run',km:10},
+    {day:'Sáb',name:'Tirada larga',desc:'500 m D+ · Z2',type:'long',km:16},
+    {day:'Dom',name:'Recuperación',desc:'Z1',type:'recovery',km:6},
+  ],tip:'Split limpio: lunes patas, miércoles torso. El torso no penaliza los rodajes de calidad.'},
+  {week:3,label:'Consolidación',phase:1,vert:650,km:46,sessions:[
+    {day:'Lun',name:'Gym patas — explosivo',desc:'Step-up, saltos, sentadilla búlgara',type:'gym-patas',gym:'patas_exp',km:0},
+    {day:'Mar',name:'Rodaje Z2',desc:'Algo de desnivel',type:'run',km:10},
+    {day:'Mié',name:'Gym torso — funcional',desc:'Dominadas lastradas, remo, press',type:'gym-torso',gym:'torso_func',km:0},
+    {day:'Jue',name:'Técnica de bajada',desc:'3×15 min bajada controlada',type:'run',km:10},
+    {day:'Sáb',name:'Tirada larga',desc:'650 m D+ · Z2',type:'long',km:18},
+    {day:'Dom',name:'Recuperación activa',desc:'Z1',type:'recovery',km:8},
+  ],tip:'Fin fase 1. A partir de aquí subimos la apuesta. Las piernas ya están en modo trail.'},
+  {week:4,label:'Volumen creciente',phase:2,vert:850,km:64,sessions:[
+    {day:'Lun',name:'Gym patas — base',desc:'Fuerza base completa',type:'gym-patas',gym:'patas_base',km:0},
+    {day:'Mar',name:'Series de subida',desc:'5×8 min Z3-Z4',type:'run',km:12},
+    {day:'Mié',name:'Gym torso — base',desc:'Press, remo, dominadas, curl',type:'gym-torso',gym:'torso_base',km:0},
+    {day:'Jue',name:'Rodaje Z2',desc:'Terreno variado',type:'run',km:10},
+    {day:'Vie',name:'Rodaje medio-largo',desc:'400 m D+ · Z2',type:'run',km:14},
+    {day:'Sáb',name:'Tirada larga',desc:'850 m D+ · perfil Traiña',type:'long',km:20},
+    {day:'Dom',name:'Recuperación',desc:'Z1',type:'recovery',km:8},
+  ],tip:'Primera semana de calidad. Las series de subida del martes van a doler bien.'},
+  {week:5,label:'Desnivel específico',phase:2,vert:950,km:54,sessions:[
+    {day:'Lun',name:'Gym full — potencia',desc:'Sentadilla, press, dominadas, box jump',type:'gym-full',gym:'full_exp',km:0},
+    {day:'Mar',name:'Rodaje + umbral',desc:'4×8 min Z4 en llano',type:'run',km:12},
+    {day:'Jue',name:'Cuestas largas',desc:'2×20 min subida Z3',type:'run',km:12},
+    {day:'Vie',name:'Gym torso — funcional',desc:'Dominadas, remo, farmer carry',type:'gym-torso',gym:'torso_func',km:0},
+    {day:'Sáb',name:'Tirada nocturna',desc:'950 m D+ · CON FRONTAL',type:'long',km:22},
+    {day:'Dom',name:'Recuperación',desc:'Z1',type:'recovery',km:8},
+  ],tip:'Primera tirada nocturna con frontal. La sensación es completamente diferente.'},
+  {week:6,label:'Semana de descarga',phase:2,vert:500,km:39,sessions:[
+    {day:'Lun',name:'Gym full — mantenimiento',desc:'Volumen reducido al 60%',type:'gym-full',gym:'full_mant',km:0},
+    {day:'Mar',name:'Rodaje suave',desc:'Z1-Z2',type:'run',km:8},
+    {day:'Jue',name:'Cuestas cortas',desc:'Series de 5 min',type:'run',km:10},
+    {day:'Sáb',name:'Tirada media',desc:'500 m D+ · sin presión',type:'long',km:15},
+    {day:'Dom',name:'Recuperación',desc:'Z1',type:'recovery',km:6},
+  ],tip:'Semana de descarga. No añadas sesiones aunque te sientas bien.'},
+  {week:7,label:'Pico de volumen',phase:2,vert:1200,km:72,sessions:[
+    {day:'Lun',name:'Gym patas — explosivo',desc:'Sentadilla búlgara, box jump, excéntrico',type:'gym-patas',gym:'patas_exp',km:0},
+    {day:'Mar',name:'Series umbral',desc:'4×10 min Z4',type:'run',km:14},
+    {day:'Mié',name:'Gym torso — funcional',desc:'Dominadas, remo, press, core',type:'gym-torso',gym:'torso_func',km:0},
+    {day:'Jue',name:'Recuperación activa',desc:'Z1',type:'recovery',km:8},
+    {day:'Vie',name:'Rodaje progresivo',desc:'Últimos 6 km a Z3',type:'run',km:16},
+    {day:'Sáb',name:'Simulacro nocturno',desc:'1.200 m D+ · frontal',type:'long',km:24},
+    {day:'Dom',name:'Recuperación',desc:'Z1',type:'recovery',km:10},
+  ],tip:'Semana más exigente del plan. El simulacro del sábado es el entreno clave de todo el ciclo.'},
+  {week:8,label:'Consolidación pico',phase:2,vert:1000,km:56,sessions:[
+    {day:'Lun',name:'Gym patas — base',desc:'Fuerza moderada, no al fallo',type:'gym-patas',gym:'patas_base',km:0},
+    {day:'Mar',name:'Rodaje con ritmo',desc:'Z2-Z3',type:'run',km:14},
+    {day:'Mié',name:'Gym torso — base',desc:'Press, remo, dominadas, curl',type:'gym-torso',gym:'torso_base',km:0},
+    {day:'Jue',name:'Series subida',desc:'5×8 min subida Z4',type:'run',km:12},
+    {day:'Sáb',name:'Tirada larga',desc:'1.000 m D+ · salida tarde',type:'long',km:22},
+    {day:'Dom',name:'Recuperación',desc:'Z1',type:'recovery',km:8},
+  ],tip:'Salida tarde el sábado para habituarse a correr con calor y de noche.'},
+  {week:9,label:'Específico nocturno',phase:3,vert:900,km:50,sessions:[
+    {day:'Lun',name:'Gym full — mantenimiento',desc:'Press, sentadilla, dominadas · vol bajado',type:'gym-full',gym:'full_mant',km:0},
+    {day:'Mar',name:'Series a ritmo carrera',desc:'3×12 min a ritmo objetivo',type:'run',km:12},
+    {day:'Jue',name:'Rodaje Z2 técnica',desc:'Foco en bajadas',type:'run',km:12},
+    {day:'Vie',name:'Rodaje suave',desc:'Z1',type:'recovery',km:8},
+    {day:'Sáb',name:'Reconocimiento nocturno',desc:'900 m D+ · perfil exacto Traiña',type:'long',km:18},
+  ],tip:'Si puedes, corre el recorrido exacto de noche. Conocer el terreno vale 20 minutos.'},
+  {week:10,label:'Tapering inicio',phase:3,vert:500,km:41,sessions:[
+    {day:'Mar',name:'Rodaje activación',desc:'Z2 + 4×1 km a ritmo carrera',type:'run',km:8},
+    {day:'Mié',name:'Gym torso — suave',desc:'Press y remo ligero · 3 series',type:'gym-torso',gym:'torso_base',km:0},
+    {day:'Jue',name:'Cuestas cortas',desc:'Series de 3 min',type:'run',km:10},
+    {day:'Sáb',name:'Tirada media',desc:'500 m D+ · Z2',type:'long',km:15},
+    {day:'Dom',name:'Recuperación',desc:'Z1',type:'recovery',km:8},
+  ],tip:'Las piernas acumulan energía. Un toque de torso el miércoles, muy suave.'},
+  {week:11,label:'SEMANA DE CARRERA',phase:4,vert:850,km:29,sessions:[
+    {day:'Lun',name:'Rodaje suave',desc:'Z1',type:'run',km:6},
+    {day:'Mié',name:'Activación corta',desc:'5 km + 3×1 km a ritmo carrera',type:'run',km:5},
+    {day:'Jue',name:'Descanso total',desc:'Preparar mochila, frontal, dorsal',type:'recovery',km:0},
+    {day:'Vie',name:'Descanso total',desc:'Hidratarse bien. Dormir temprano',type:'recovery',km:0},
+    {day:'Sáb noche',name:'TRAIÑA TRAIL LARGA',desc:'18 km · 850 m D+ · ¡a por ello!',type:'race',km:18},
+  ],tip:'Sin gym esta semana. Confía en el trabajo de 10 semanas y disfruta cada metro.'},
+];
+
+// STATE
+let S={};
+const KEY='traina26c';
+function loadS(){try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}}
+function saveS(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function getLog(w,i){return S[`${w}_${i}`]||{done:false,kmReal:'',dur:'',rpe:0,notes:''}}
+function setLog(w,i,d){S[`${w}_${i}`]={...getLog(w,i),...d};saveS()}
+
+// HELPERS
+const ES_DAYS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const ES_MON=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function daysToRace(){return Math.max(0,Math.ceil((RACE_DATE-new Date())/864e5))}
+function curWeek(){return Math.max(1,Math.min(11,Math.floor((new Date()-START_DATE)/(7*864e5))+1))}
+function todayName(){return ES_DAYS[new Date().getDay()]}
+function fmtDate(d){return`${ES_DAYS[d.getDay()]} ${d.getDate()} ${ES_MON[d.getMonth()]}`}
+function phaseLabel(w){if(w<=3)return'FASE 1 · READAPTACIÓN';if(w<=8)return'FASE 2 · CONSTRUCCIÓN';if(w<=10)return'FASE 3 · ESPECÍFICO';return'TAPERING'}
+function calcStats(){
+  let done=0,total=0,realKm=0,rpeS=0,rpeN=0;
+  PLAN.forEach(w=>w.sessions.forEach((s,i)=>{total++;const l=getLog(w.week,i);if(l.done){done++;realKm+=parseFloat(l.kmReal||s.km||0);if(l.rpe){rpeS+=l.rpe;rpeN++;}}}));
+  return{done,total,realKm:+realKm.toFixed(1),avgRPE:rpeN?(rpeS/rpeN).toFixed(1):'—',pct:Math.round(done/total*100)};
+}
+function typeColor(t){return{run:'#FF4800',long:'#D97706','gym-patas':'#7C3AED','gym-torso':'#DB2777','gym-full':'#9333EA',recovery:'#2563EB',race:'#DC2626'}[t]||'#999'}
+function rpeClass(r){if(!r)return'';if(r<=3)return'r-g';if(r<=6)return'r-y';if(r<=8)return'r-o';return'r-r'}
+function rpeChip(r){if(!r)return'';if(r<=3)return'ce1';if(r<=6)return'ce2';if(r<=8)return'ce3';return'ce4'}
+function weekRealKm(wn){const w=PLAN.find(x=>x.week===wn);if(!w)return 0;return w.sessions.reduce((s,ss,i)=>{const l=getLog(wn,i);return s+(l.done?parseFloat(l.kmReal||ss.km||0):0)},0)}
+function buildChips(s,l){
+  const p=[];
+  if(!l.done&&s.km)p.push(`<span class="chip ck">${s.km} km</span>`);
+  if(l.done&&l.kmReal)p.push(`<span class="chip cr">${l.kmReal} km</span>`);
+  if(l.done&&l.dur)p.push(`<span class="chip cd2">${l.dur}</span>`);
+  if(l.done&&l.rpe)p.push(`<span class="chip ${rpeChip(l.rpe)}">RPE ${l.rpe}</span>`);
+  return p.join('');
+}
+
+// TABS
+let activeTab='hoy';
+function switchTab(tab){
+  activeTab=tab;
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active');
+  if(tab==='hoy')renderHoy();else if(tab==='plan')renderPlan();else renderStats();
+}
+
+// HOY
+function renderHoy(){
+  const st=calcStats(),days=daysToRace(),cw=curWeek(),now=new Date(),today=todayName();
+  const week=PLAN.find(w=>w.week===cw);
+  document.getElementById('hero-days').textContent=days;
+  document.getElementById('prog-fill').style.width=st.pct+'%';
+  document.getElementById('prog-pct').textContent=st.pct+'%';
+  document.getElementById('prog-label').textContent=`${st.done} DE ${st.total} SESIONES`;
+  document.getElementById('h-sess').textContent=st.done;
+  document.getElementById('h-km').textContent=st.realKm;
+  document.getElementById('h-rpe').textContent=st.avgRPE;
+  document.getElementById('pb-phase').textContent=phaseLabel(cw);
+  document.getElementById('pb-week').textContent='SEMANA '+cw;
+  document.getElementById('today-date').textContent=fmtDate(now);
+  if(week){
+    const dots=document.getElementById('wks-dots');dots.innerHTML='';
+    week.sessions.forEach((s,i)=>{const l=getLog(cw,i),d=document.createElement('div');d.className='wkd'+(l.done?' done':(s.day===today||s.day.startsWith(today)?' today':''));dots.appendChild(d);});
+    const dW=week.sessions.filter((_,i)=>getLog(cw,i).done).length;
+    document.getElementById('wks-title').textContent=`S${cw} · ${week.label}`;
+    document.getElementById('wks-count').textContent=`${dW}/${week.sessions.length}`;
+  }
+  const todayEl=document.getElementById('today-sessions');todayEl.innerHTML='';
+  const inPlan=now>=START_DATE&&now<=RACE_DATE;
+  if(!inPlan){
+    todayEl.innerHTML=now<START_DATE
+      ?'<div class="rest-box"><div class="rb-emoji">🗓</div><div class="rb-title">El plan empieza el 14 abril</div><div class="rb-desc">Aprovecha estos días para descansar.</div></div>'
+      :'<div class="rest-box"><div class="rb-emoji">🏁</div><div class="rb-title">¡La Traiña está completada!</div><div class="rb-desc">Espero que hayas disfrutado cada metro.</div></div>';
+    return;
+  }
+  const todaySess=week?week.sessions.filter(s=>s.day===today||s.day.startsWith(today)):[];
+  if(!todaySess.length){
+    todayEl.innerHTML='<div class="rest-box"><div class="rb-emoji">😴</div><div class="rb-title">Descanso activo</div><div class="rb-desc">Hoy no hay sesión planificada. Descansa, hidrata y recarga para el próximo entreno.</div></div>';
+  }else{
+    todaySess.forEach(s=>{const i=week.sessions.indexOf(s);todayEl.appendChild(buildSessRow(cw,i,s,getLog(cw,i)));});
+  }
+  const recEl=document.getElementById('recent-activity');recEl.innerHTML='';
+  const logged=[];PLAN.forEach(w=>w.sessions.forEach((s,i)=>{const l=getLog(w.week,i);if(l.done||l.notes)logged.push({wn:w.week,s,l});}));
+  if(!logged.length){recEl.innerHTML='<div class="empty">Registra tu primera sesión y aparecerá aquí.</div>';return;}
+  logged.slice(-5).reverse().forEach(({wn,s,l})=>{
+    const el=document.createElement('div');el.className='act-row';
+    const chips=buildChips(s,l);
+    el.innerHTML=`<div class="ar-line" style="background:${typeColor(s.type)}"></div><div class="ar-info"><div class="ar-name">${s.name}</div><div class="ar-meta">S${wn} · ${s.day}</div>${chips?`<div class="ar-chips">${chips}</div>`:''}${l.notes?`<div class="ar-notes">"${l.notes.slice(0,70)}${l.notes.length>70?'…':''}"</div>`:''}</div>`;
+    recEl.appendChild(el);
+  });
+}
+function buildSessRow(wn,i,s,l){
+  const el=document.createElement('div');el.className='sess-row'+(l.done?' is-done':'');
+  const chips=buildChips(s,l);
+  el.innerHTML=`<div class="sr-stripe" style="background:${typeColor(s.type)}"></div><div class="sr-info"><div class="sr-name">${s.name}</div><div class="sr-desc">${s.desc}</div>${chips?`<div class="sr-chips">${chips}</div>`:''}</div><button class="sr-btn ${l.done?'sb-done':'sb-todo'}" onclick="openLog(${wn},${i})">${l.done?'✓ VER':'REG'}</button>`;
+  return el;
+}
+
+// PLAN
+let selWeek=curWeek();
+function renderPlan(){
+  const cw=curWeek(),sel=document.getElementById('plan-sel');sel.innerHTML='';
+  PLAN.forEach(w=>{
+    const done=w.sessions.filter((_,i)=>getLog(w.week,i).done).length;
+    const isDone=done===w.sessions.length,isCur=w.week===cw,isSel=w.week===selWeek;
+    const btn=document.createElement('button');
+    btn.className='wsel'+(isSel?' ws-sel':isDone?' ws-done':isCur?' ws-cur':'');
+    btn.innerHTML=`<span>S${w.week}</span>${isDone?'<span class="wsel-tick">✓</span>':''}`;
+    btn.onclick=()=>{selWeek=w.week;renderPlan();};
+    sel.appendChild(btn);
+  });
+  renderPlanWeek();
+}
+function renderPlanWeek(){
+  const cont=document.getElementById('plan-wk-content');
+  const w=PLAN.find(x=>x.week===selWeek);if(!w){cont.innerHTML='';return;}
+  const total=w.sessions.length,done=w.sessions.filter((_,i)=>getLog(w.week,i).done).length;
+  const pct=Math.round(done/total*100),rKm=weekRealKm(w.week);
+  const realStr=rKm>0?` · <strong style="color:var(--green)">${rKm.toFixed(1)} km real</strong>`:'';
+  cont.innerHTML=`<div class="pwc-head"><div class="pwc-row1"><div><div class="pwc-title">Semana ${w.week} — ${w.label}</div><div class="pwc-phase">${phaseLabel(w.week)}</div></div><div class="pwc-badge">${done}/${total}</div></div><div class="pwc-stats"><span><strong>${w.km} km</strong> plan${realStr}</span><span><strong>${w.vert} m</strong> D+</span></div><div class="pwc-progwrap"><div class="pwc-proglbl">${pct}% COMPLETADO</div><div class="pwc-progtrack"><div class="pwc-progfill" style="width:${pct}%"></div></div></div></div><div class="plan-rows" id="plan-rows"></div><div class="plan-tip">${w.tip}</div>`;
+  const rows=document.getElementById('plan-rows');
+  w.sessions.forEach((s,i)=>{
+    const l=getLog(w.week,i),chips=buildChips(s,l),row=document.createElement('div');row.className='plan-row';
+    const bCls=l.done?'pr-btn sb-done':'pr-btn sb-todo';
+    row.innerHTML=`<div class="pr-day">${s.day.slice(0,3)}</div><div class="pr-dot" style="background:${typeColor(s.type)}"></div><div class="pr-info"><div class="pr-name">${s.name}</div><div class="pr-sub">${s.desc}${s.km?' · '+s.km+' km':''}</div>${chips?`<div class="pr-chips">${chips}</div>`:''}</div><button class="${bCls}" onclick="openLog(${w.week},${i})">${l.done?'✓':'LOG'}</button>`;
+    rows.appendChild(row);
+  });
+}
+
+// STATS
+function renderStats(){
+  const st=calcStats();
+  document.getElementById('stat-km').textContent=st.realKm+' KM';
+  document.getElementById('stat-sess').textContent=`${st.done}/${st.total}`;
+  document.getElementById('stat-rpe').textContent=st.avgRPE;
+  renderChart();renderLog();
+}
+function renderChart(){
+  const svg=document.getElementById('km-chart'),n=PLAN.length,W=28,H=58;
+  const maxKm=Math.max(...PLAN.map(w=>w.km),1);
+  svg.setAttribute('viewBox',`0 0 ${n*W} ${H+14}`);
+  let html='';
+  PLAN.forEach((w,idx)=>{
+    const x=idx*W,pH=(w.km/maxKm)*H,rKm=weekRealKm(w.week),rH=Math.min(H,(rKm/maxKm)*H);
+    html+=`<rect x="${x+1}" y="${H-pH}" width="${W*.42}" height="${pH}" fill="rgba(0,0,0,.06)" rx="1"/>`;
+    if(rH>0)html+=`<rect x="${x+W*.51}" y="${H-rH}" width="${W*.42}" height="${rH}" fill="#FF4800" rx="1"/>`;
+    html+=`<text x="${x+W/2}" y="${H+11}" text-anchor="middle" fill="#BBB" font-size="8" font-family="Bebas Neue,sans-serif" letter-spacing="1">S${w.week}</text>`;
+  });
+  svg.innerHTML=html;
+}
+function renderLog(){
+  const el=document.getElementById('activity-log');el.innerHTML='';
+  const items=[];PLAN.forEach(w=>w.sessions.forEach((s,i)=>{const l=getLog(w.week,i);if(l.done||l.notes)items.push({wn:w.week,s,l});}));
+  if(!items.length){el.innerHTML='<div class="empty">Aquí verás el historial de todas tus sesiones registradas.</div>';return;}
+  items.slice(-12).reverse().forEach(({wn,s,l})=>{
+    const div=document.createElement('div');div.className='act-row';
+    const chips=buildChips(s,l);
+    div.innerHTML=`<div class="ar-line" style="background:${typeColor(s.type)}"></div><div class="ar-info"><div class="ar-name">${s.name}</div><div class="ar-meta">S${wn} · ${s.day}</div>${chips?`<div class="ar-chips">${chips}</div>`:''}${l.notes?`<div class="ar-notes">"${l.notes.slice(0,90)}${l.notes.length>90?'…':''}"</div>`:''}</div>`;
+    el.appendChild(div);
+  });
+}
+
+// LOG SHEET
+let logCtx=null,selRPE=0;
+function openLog(wn,i){
+  logCtx={wn,i};
+  const w=PLAN.find(x=>x.week===wn),s=w.sessions[i],l=getLog(wn,i);
+  selRPE=l.rpe||0;
+  document.getElementById('log-title').textContent=s.name;
+  document.getElementById('log-sub').textContent=`SEMANA ${wn} · ${s.day}`;
+  const gym=document.getElementById('log-gym');
+  if(s.gym&&GYM[s.gym]){gym.style.display='block';gym.textContent=GYM[s.gym];}else gym.style.display='none';
+  document.getElementById('log-done').className='done-row'+(l.done?' active':'');
+  document.getElementById('log-km').value=l.kmReal||'';
+  document.getElementById('log-km').placeholder=s.km?`Planificado: ${s.km} km`:'N/A';
+  document.getElementById('log-dur').value=l.dur||'';
+  document.getElementById('log-notes').value=l.notes||'';
+  renderRPE();
+  const ov=document.getElementById('log-overlay');
+  ov.classList.add('open');
+  requestAnimationFrame(()=>{ov.classList.add('vis');document.getElementById('log-sheet').classList.add('up');});
+}
+function closeLog(){
+  const ov=document.getElementById('log-overlay'),sh=document.getElementById('log-sheet');
+  ov.classList.remove('vis');sh.classList.remove('up');
+  setTimeout(()=>ov.classList.remove('open'),360);
+}
+function handleOvClick(e){if(e.target===e.currentTarget)closeLog();}
+function toggleDone(){document.getElementById('log-done').classList.toggle('active');}
+function renderRPE(){document.querySelectorAll('.rpe-btn').forEach(b=>{const v=parseInt(b.dataset.v);b.className='rpe-btn'+(v===selRPE?' '+rpeClass(v):'');});}
+function pickRPE(v){selRPE=selRPE===v?0:v;renderRPE();}
+function saveLog(){
+  if(!logCtx)return;
+  const{wn,i}=logCtx;
+  setLog(wn,i,{done:document.getElementById('log-done').classList.contains('active'),kmReal:document.getElementById('log-km').value,dur:document.getElementById('log-dur').value,rpe:selRPE,notes:document.getElementById('log-notes').value});
+  closeLog();showToast();
+  setTimeout(()=>{if(activeTab==='hoy')renderHoy();else if(activeTab==='plan')renderPlan();else renderStats();},120);
+}
+function showToast(){const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+// INIT
+loadS();renderHoy();renderStats();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+setInterval(()=>{if(activeTab==='hoy')renderHoy();},60000);
+</script>
+</body>
+</html>
